@@ -1,0 +1,31 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class VirtualJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+{
+    public RectTransform handle;
+    public float radius = 120f;
+
+    public Vector2 Value { get; private set; }
+
+    public void OnPointerDown(PointerEventData e)
+    {
+        OnDrag(e);
+    }
+
+    public void OnDrag(PointerEventData e)
+    {
+        Vector2 local;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, e.position, e.pressEventCamera, out local);
+
+        Vector2 clamped = Vector2.ClampMagnitude(local, radius);
+        handle.anchoredPosition = clamped;
+        Value = clamped / radius;
+    }
+
+    public void OnPointerUp(PointerEventData e)
+    {
+        handle.anchoredPosition = Vector2.zero;
+        Value = Vector2.zero;
+    }
+}

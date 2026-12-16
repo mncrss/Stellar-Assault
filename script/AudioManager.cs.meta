@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: a556ab6968946234cbe732fae14fa30e
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - musicSource: {instanceID: 0}
+  - sfxSource: {instanceID: 0}
+  - menuMusic: {fileID: 8300000, guid: 5ae3752d5826a624eae8f2325f042722, type: 3}
+  - gameMusic: {instanceID: 0}
+  - shootClip: {instanceID: 0}
+  - explosionClip: {instanceID: 0}
+  - powerUpClip: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

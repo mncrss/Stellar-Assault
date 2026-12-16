@@ -1,0 +1,300 @@
+STELLAR ASSAULT - ESAME DI SVILUPPO DI GIOCHI DIGITALI
+Elenco degli elementi implementati e riferimenti nel codice
+
+Studente: Monica Russo (progetto individuale)
+Motore: Unity 6 (6000.6.6f1) - Linguaggio: C#
+Scene: MainMenu (menu principale) e SampleScene (gioco)
+Script: cartella script (Assets/script). Ogni file .cs ha il nome della sua classe.
+Legenda: "File.cs -> metodo()" indica il file e il metodo in cui si trova l'elemento.
+
+MATERIALE CONSEGNATO
+- Build principale (PC, Windows): StellarAssault_PC.zip. Estrarre l'archivio e avviare "Stellar Assault.exe" (la cartella va lasciata intera).
+- Build mobile (Android): StellarAssault.apk, da installare sul telefono.
+- Cartella degli script: script.zip
+- File di testo.
+
+COMANDI
+- PC, un giocatore: frecce o WASD (a scelta nelle Options) per muoversi, Spazio per sparare (si può tenere premuto), Esc per la pausa.
+- PC, due giocatori: giocatore 1 con WASD + Spazio, giocatore 2 con frecce + Invio.
+- Telefono: joystick virtuale a destra per muoversi, pulsante rosso a sinistra per sparare. Si gioca da soli.
+
+1. IMPOSTAZIONI GENERALI
+* Build mobile
+  - Descrizione: Build Android (APK) separata dalla build principale per PC, in orientamento verticale, con comandi touch (joystick virtuale e pulsante di sparo). Sul telefono il secondo giocatore è disattivato.
+  - Script: MobileOnly.cs, VirtualJoystick.cs, FireButton.cs, CameraFit.cs, CanvasScalerFit.cs, MenuAdaptiveLayout.cs, PanelAdaptive.cs, MainMenu.cs, PlayerController.cs
+  - Funzioni:
+      - MobileOnly.cs -> Awake(): mostra i comandi touch solo su dispositivo mobile
+      - VirtualJoystick.cs -> OnPointerDown(), OnDrag(), OnPointerUp(): calcolo della proprietà Value (direzione del joystick)
+      - FireButton.cs -> OnPointerDown(), OnPointerUp(): proprietà IsPressed
+      - PlayerController.cs -> Move() (legge joystick.Value) e Shoot() (legge fireButton.IsPressed)
+      - CameraFit.cs -> Update(): adatta la camera al formato verticale
+      - CanvasScalerFit.cs -> Update(): adatta la UI al formato verticale
+      - MenuAdaptiveLayout.cs -> Apply(): dispone i bottoni del menu in colonna
+      - PanelAdaptive.cs -> Update(): ridimensiona i pannelli
+      - MainMenu.cs -> IsPhone(), Start(): nasconde la scelta dei due giocatori
+
+* Icona del gioco
+  - Descrizione: Icona personalizzata dell'applicazione.
+
+* Splash Screen
+  - Descrizione: Schermata iniziale personalizzata mostrata all'avvio del gioco.
+
+2. MAIN MENU (scena MainMenu)
+* Load Game (checkpoint in mezzo a un livello)
+  - Descrizione: La partita viene salvata automaticamente ogni 20 secondi e quando si esce dalla pausa verso il menu. Dal menu il pulsante Continue (visibile solo se esiste un salvataggio) riprende la partita con punteggio, vite dei giocatori e ritmo dei nemici. Il salvataggio viene cancellato al Game Over.
+  - Script: GameManager.cs, SaveSystem.cs, MainMenu.cs, GameSettings.cs
+  - Funzioni:
+      - GameManager.cs -> Update() (timer del checkpoint), SaveCheckpoint(), SaveAndGoToMenu()
+      - GameManager.cs -> Start() e ApplySave(SaveData data): ripristino dello stato
+      - SaveSystem.cs -> HasSave(), Save(), Load(), Delete(): lettura/scrittura di save.json
+      - MainMenu.cs -> Start() (HasSave() per mostrare il pulsante Continue) e ContinueGame()
+      - GameSettings.cs -> IsLoadRequested(), SetLoadRequested(): flag che indica alla scena di gioco di caricare il salvataggio
+      - GameManager.cs -> SetState(GameState.GameOver): saveSystem.Delete()
+
+* Options - Sound/Music
+  - Descrizione: Slider del volume generale, salvato e riapplicato a ogni avvio.
+  - Script: OptionsMenu.cs, GameSettings.cs
+  - Funzioni:
+      - OptionsMenu.cs -> Start(), OnVolumeChanged(float value)
+      - GameSettings.cs -> GetVolume(), SetVolume() (modifica AudioListener.volume), ApplySavedSettings()
+
+* Options - Controls
+  - Descrizione: Scelta dello schema di controllo (frecce o WASD), salvata tra una sessione e l'altra. In modalità a due giocatori gli schemi sono fissi.
+  - Script: OptionsMenu.cs, GameSettings.cs, ControlScheme.cs, PlayerController.cs
+  - Funzioni:
+      - OptionsMenu.cs -> Start(), OnControlsChanged(int index)
+      - GameSettings.cs -> GetControlScheme(), SetControlScheme()
+      - PlayerController.cs -> GetScheme(), Move()
+
+* Options - Resolution/Quality
+  - Descrizione: Menu a tendina con i livelli di qualità grafica del progetto.
+  - Script: OptionsMenu.cs, GameSettings.cs
+  - Funzioni/Linee:
+      - OptionsMenu.cs -> Start(), OnQualityChanged(int index)
+      - GameSettings.cs -> GetQuality(), SetQuality() (QualitySettings.SetQualityLevel)
+
+* Credits Screen
+  - Descrizione: Pannello dei crediti (autore, motore, grafica, musiche ed effetti sonori con relative licenze), attivabile e disattivabile con pulsante.
+  - Script: MainMenu.cs
+  - Funzioni:
+      - OpenCredits() -> attiva creditsPanel (creditsPanel.SetActive(true))
+      - CloseCredits() -> disattiva creditsPanel (creditsPanel.SetActive(false))
+
+* Classifica ordinata
+  - Descrizione: Top 5 dei punteggi, sempre visibile nel menu principale, ordinata in modo decrescente (punteggio e data).
+  - Script: LeaderboardStorage.cs, MainMenu.cs, GameManager.cs
+  - Funzioni:
+      - LeaderboardStorage.cs -> TryAddScore(int score): data.entries.Sort(...) in ordine decrescente
+      - MainMenu.cs -> ShowLeaderboard(): costruisce il testo della classifica
+      - GameManager.cs -> SetState(GameState.GameOver): inserisce il punteggio finale
+
+* Classifica con rimpiazzo dinamico delle entry
+  - Descrizione: Quando la classifica è piena (5 voci) e il nuovo punteggio supera il più basso, il punteggio più basso viene cancellato e il nuovo viene inserito.
+  - Script: LeaderboardStorage.cs
+  - Funzioni:
+      - TryAddScore(int score): confronto con l'ultima voce (lowest), data.entries.RemoveAt(...) del più basso, inserimento del nuovo punteggio, poi Sort()
+
+3. TUTORIAL
+* Schermate statiche (3 pagine)
+  - Descrizione: Pannello con tre pagine navigabili con i pulsanti avanti/indietro.
+      - Pagina 1: comandi (tasti su PC, comandi touch su telefono)
+      - Pagina 2: powerup
+      - Pagina 3: nemici e obiettivo
+  - Script: TutorialMenu.cs, DeviceSwitch.cs
+  - Funzioni:
+      - TutorialMenu.cs -> Open(), Close(), Next(), Previous(), ShowPage() (array pages: accende la pagina corrente e spegne le altre)
+      - DeviceSwitch.cs -> OnEnable(): nella pagina 1 mostra i comandi da tastiera su PC o quelli touch su telefono
+
+4. GAMEPLAY (scena SampleScene)
+* Score
+  - Descrizione: Tracciamento del punteggio con incremento all'uccisione di nemici, asteroidi e boss e come bonus quando si raccoglie la vita extra a vite piene; visualizzato con TextMeshPro.
+  - Script e funzioni:
+      - GameManager.cs: variabile 'score', metodi AddScore(int points) e UpdateScoreText(), proprietà Score
+      - Enemy.cs, Asteroid.cs, Boss.cs: chiamata GameManager.Instance.AddScore(scoreValue) in TakeDamage()
+      - GameManager.cs -> AddLife(): conversione della vita extra in punti a vite piene
+      - HUDController.cs -> UpdateScore(int value): aggiorna il testo a schermo
+
+* PowerUp / Bonus giocatore
+  - Descrizione: Tre power-up distinti, con logica dedicata, che ereditano da una classe base. I power-up cadono dai nemici distrutti con una probabilità del 25% (Enemy.cs -> TryDropPowerUp(), campi dropChance e powerUpPrefabs) e si raccolgono toccandoli.
+  - Classe base: PowerUp.cs -> OnTriggerEnter2D() (raccolta), Apply() (astratto)
+  - PowerUp 1: ExtraLifePowerUp (+1 vita, fino a un massimo di 3; a vite piene +50 punti)
+      - ExtraLifePowerUp.cs -> Apply(PlayerController player) -> GameManager.Instance.AddLife(player)
+      - GameManager.cs -> AddLife(PlayerController player)
+  - PowerUp 2: ShieldPowerUp (scudo temporaneo: il giocatore non subisce danni)
+      - ShieldPowerUp.cs -> Apply(PlayerController player) -> player.ActivateShield(...)
+      - PlayerController.cs -> ActivateShield(), HandleShield(), campo isShielded
+      - GameManager.cs -> LoseLife(): ignora il danno se il giocatore è protetto
+  - PowerUp 3: SpreadShotPowerUp (sparo triplo a ventaglio per alcuni secondi)
+      - SpreadShotPowerUp.cs -> Apply(PlayerController player) -> player.ActivateSpreadShot(...)
+      - PlayerController.cs -> ActivateSpreadShot(), HandleSpread(), FireSpread(), SpawnSpreadBullet()
+
+* Presenza di nemici / sfida
+  - Descrizione: Nemici che sparano, asteroidi che resistono a più colpi e un boss con attacco a ventaglio, generati a intervalli regolari.
+  - Script: EnemySpawner.cs, Enemy.cs, Asteroid.cs, Boss.cs, EnemyBullet.cs, Bullet.cs
+  - Funzioni:
+      - EnemySpawner.cs -> SpawnEnemy(), SpawnBoss(), SpawnRoutine(), Update()
+      - Enemy.cs, Asteroid.cs, Boss.cs -> TakeDamage(), OnTriggerEnter2D()
+
+* Livelli di difficoltà
+  - Descrizione: Tre livelli (Easy, Normal, Hard) scelti nelle Options e salvati; cambiano la frequenza con cui compaiono e sparano i nemici.
+  - Script: Difficulty.cs, GameSettings.cs, OptionsMenu.cs, EnemySpawner.cs, Enemy.cs
+  - Funzioni:
+      - Difficulty.cs: enum { Easy, Normal, Hard }
+      - OptionsMenu.cs -> OnDifficultyChanged(int index)
+      - GameSettings.cs -> GetDifficulty(), SetDifficulty(), GetTimeMultiplier()
+      - EnemySpawner.cs -> Awake(): scala gli intervalli di comparsa
+      - Enemy.cs -> Start(): scala gli intervalli di sparo
+
+* Difficoltà crescente
+  - Descrizione: Con il passare del tempo i nemici compaiono sempre più spesso, fino a un minimo; il boss arriva a intervalli regolari.
+  - Script: EnemySpawner.cs
+  - Funzioni:
+      - IncreaseDifficultyRoutine(): ogni 15 secondi riduce currentSpawnInterval (fino a minSpawnInterval)
+      - Update(): timer del boss (bossInterval = 45 secondi)
+
+* AI base
+  - Descrizione: Nemici che sparano automaticamente a intervalli casuali, asteroidi che scendono e ruotano, boss che si muove in orizzontale e spara a ventaglio.
+  - Script e funzioni:
+      - Enemy.cs -> ShootRoutine(), FireAtPlayer(), CanShoot()
+      - Asteroid.cs -> Update()
+      - Boss.cs -> Move(), HandleFire()
+
+* AI complicata (comportamento basato sulle azioni del giocatore)
+  - Descrizione: I nemici mirano al giocatore più vicino e una parte di essi (con sprite diverso) rileva i proiettili del giocatore in arrivo e schiva spostandosi di lato.
+  - Script e funzioni:
+      - Enemy.cs -> GetTarget(): sceglie il giocatore più vicino
+      - Enemy.cs -> FireAtPlayer(): spara nella direzione del bersaglio (EnemyBullet.cs -> SetDirection())
+      - Enemy.cs -> Dodge(), MoveSideways(): Physics2D.BoxCastAll verso il basso per individuare i proiettili del giocatore e scatto laterale per evitarli
+
+* Multiplayer
+  - Descrizione: Modalità cooperativa a due giocatori sulla stessa tastiera, con navicelle scelte separatamente, comandi indipendenti e vite separate (chi arriva a zero esplode e l'altro continua; il Game Over scatta quando sono usciti entrambi).
+  - Script e funzioni:
+      - MainMenu.cs -> OnOnePlayerToggled(), OnTwoPlayersToggled(), SetPlayers()
+      - ShipSelector.cs -> campo playerIndex (0 = giocatore 1, 1 = giocatore 2)
+      - PlayerController.cs -> Awake(), GetScheme(), Move(), Shoot() (giocatore 1: WASD + Spazio; giocatore 2: frecce + Invio)
+      - PlayerController.cs -> campo lives, Die()
+      - GameManager.cs -> LoseLife(PlayerController hitPlayer), playersAlive
+      - HUDController.cs -> UpdateLives(), campo livesTextP2
+
+5. STRUTTURE
+* PlayerPrefs
+  - Descrizione: Salvataggio di impostazioni e scelte tra una sessione e l'altra.
+  - Script: GameSettings.cs
+  - Funzioni/Linee: GetVolume()/SetVolume(), GetQuality()/SetQuality(), GetControlScheme()/SetControlScheme(), GetSelectedShip()/SetSelectedShip(), GetPlayerCount()/SetPlayerCount(), SetDifficulty()/SetDifficulty(), IsLoadRequested()/SetLoadRequested()
+
+* Singleton
+  - Descrizione: Due classi con istanza unica accessibile da tutti gli script.
+  - Script efunzioni:
+      - GameManager.cs -> public static GameManager Instance, impostata in Awake()
+      - AudioManager.cs -> public static AudioManager Instance, impostata in Awake() (con DontDestroyOnLoad)
+
+* Coroutines
+  - Descrizione: Quattro coroutine con compiti diversi.
+  - Script e funzioni:
+      - Enemy.cs -> ShootRoutine(): cadenza di fuoco dei nemici
+      - EnemySpawner.cs -> SpawnRoutine(): comparsa periodica di nemici e asteroidi
+      - EnemySpawner.cs -> IncreaseDifficultyRoutine(): aumento progressivo della difficoltà
+      - PlayerController.cs -> HitInvulnerabilityRoutine(float duration): lampeggio e invulnerabilità dopo un colpo
+
+* Enums
+  - Descrizione: Tre enumerazioni.
+  - Script e funzioni:
+      - ControlScheme.cs -> { Arrows, WASD }
+      - Difficulty.cs -> { Easy, Normal, Hard }
+      - GameState.cs -> { Playing, Paused, GameOver, Countdown }, usato in GameManager.cs -> SetState()
+
+* Classi statiche
+  - Script: GameSettings.cs (public static class GameSettings) e LeaderboardStorage.cs (public static class LeaderboardStorage)
+  - Nota: anche Extensions.cs è una classe statica, ma serve solo a contenere gli extension methods.
+
+* Method overload
+  - Script: AudioManager.cs
+  - Funzioni/Linee: PlaySfx(AudioClip clip) e PlaySfx(AudioClip clip, float volume)
+
+* Presenza di ereditarietà
+  - Descrizione: Classe base astratta PowerUp con tre classi derivate.
+  - Script: PowerUp.cs -> ExtraLifePowerUp.cs, ShieldPowerUp.cs, SpreadShotPowerUp.cs
+
+* Overriding
+  - Descrizione: Il metodo "protected abstract void Apply(PlayerController player)" di PowerUp.cs viene ridefinito con "protected override" nelle tre classi figlie.
+  - Script: ExtraLifePowerUp.cs, ShieldPowerUp.cs, SpreadShotPowerUp.cs -> Apply()
+
+* Interfacce
+  - Interfaccia 1: IDamageable.cs (void TakeDamage(int amount))
+      - Implementata da: Enemy.cs, Asteroid.cs, Boss.cs
+      - Utilizzata in: Bullet.cs -> OnTriggerEnter2D() (il proiettile danneggia qualsiasi oggetto IDamageable senza conoscerne il tipo)
+  - Interfacce dell'EventSystem di Unity implementate nei comandi touch:
+      - FireButton.cs -> IPointerDownHandler, IPointerUpHandler
+      - VirtualJoystick.cs -> IPointerDownHandler, IDragHandler, IPointerUpHandler
+
+* Extension Methods
+  - Script: Extensions.cs
+  - Funzioni:
+      - Rotate(this Vector2 v, float degrees): usato in Boss.cs e PlayerController.cs
+      - IsBelowScreen(this Transform t, float margin): usato in Enemy.cs, Asteroid.cs, PowerUp.cs
+      - SetAlpha(this SpriteRenderer sr, float alpha): usato in PlayerController.cs
+      - ToPaddedString(this int value, int digits): usato in HUDController.cs -> UpdateScore()
+
+* Delegates
+  - Script: GameManager.cs
+  - Funzioni: IntChangedHandler(int value) e LivesChangedHandler(int playerIndex, int lives)
+
+* Eventi
+  - Descrizione: Il GameManager notifica le variazioni di punteggio e vite; l'HUD si iscrive agli eventi e aggiorna i testi.
+  - Script e funzioni:
+      - GameManager.cs -> event OnScoreChanged, event OnLivesChanged
+      - HUDController.cs -> Start() (iscrizione con +=) e OnDestroy() (rimozione con -=)
+
+* Sound - Soundtrack
+  - Descrizione: Una traccia per il menu e una per il gioco, scelte in base alla scena.
+  - Script & Funzioni: AudioManager.cs -> PlayMusicForScene(), campi menuMusic e gameMusic
+
+* Sound - Altri suoni
+  - Script e funzioni:
+      - Sparo: AudioManager.cs -> PlayShoot(), chiamato in PlayerController.cs -> Shoot()
+      - Esplosione: AudioManager.cs -> PlayExplosion(), chiamato in Enemy.cs, Asteroid.cs, Boss.cs e PlayerController.cs
+      - Raccolta powerup: AudioManager.cs -> PlayPowerUp(), chiamato in PowerUp.cs -> OnTriggerEnter2D()
+
+* Raycast
+  - Descrizione: I nemici schivatori rilevano i proiettili del giocatore in arrivo.
+  - Script & Funzioni: Enemy.cs -> Dodge() (Physics2D.BoxCastAll verso il basso)
+
+* User Interface
+  - Testo del punteggio: HUDController.cs -> scoreText
+  - Testo delle vite (giocatore 1 e giocatore 2): HUDController.cs -> livesText, livesTextP2
+  - Conto alla rovescia iniziale 3-2-1: GameManager.cs -> countdownText, HandleCountdown()
+  - Pulsante e pannello di pausa (Riprendi e Menu): GameManager.cs -> pausePanel, TogglePause()
+  - Pannello di Game Over (con Restart e Menu): GameManager.cs -> gameOverPanel
+  - Comandi touch su schermo (joystick virtuale e pulsante di sparo): VirtualJoystick.cs, FireButton.cs
+
+* Scriptable Objects
+  - Descrizione: Dati delle tre navicelle (nome, sprite per il giocatore 1 e 2, velocità, cadenza di fuoco) salvati come asset nella cartella data.
+  - Script e funzioni:
+      - ShipData.cs -> ScriptableObject con [CreateAssetMenu(menuName = "Game/Ship Data")]
+      - ShipSelector.cs -> Refresh(): mostra i dati nel menu
+      - PlayerController.cs -> ApplyShip(): applica i dati alla navicella
+
+* JSON
+  - Descrizione: Salvataggio e lettura di classifica e checkpoint con JsonUtility.
+  - Script e funzioni:
+      - LeaderboardStorage.cs -> Load(), Save() (file leaderboard.json); classi serializzabili ScoreEntry e LeaderboardData (ScoreEntry.cs)
+      - SaveSystem.cs -> Save(), Load() (file save.json); classe serializzabile SaveData
+
+6. EXTRA
+* Particelle
+  - Descrizione: Sistema di particelle dell'esplosione (prefab Explosion), istanziato alla distruzione di nemici, asteroidi, boss e navicella del giocatore.
+  - Script e funzioni:
+      - Enemy.cs -> Explode()
+      - Asteroid.cs -> Explode()
+      - Boss.cs -> Explode()
+      - PlayerController.cs -> Die()
+
+7. ALTRI ELEMENTI IMPLEMENTATI (non presenti in scaletta)
+* Generics
+  - Script & Funzioni: ShuffleBag.cs -> classe generica ShuffleBag<T>, usata in Enemy.cs -> TryDropPowerUp() con T = GameObject (i powerup escono a rotazione, senza ripetizioni consecutive)
+
+* Selezione della navicella per ciascun giocatore
+  - Script: ShipSelector.cs, ShipData.cs, GameSettings.cs (GetSelectedShip()/SetSelectedShip())
+
+* Stati di gioco (conto alla rovescia, gioco, pausa, game over)
+  - Script: GameState.cs, GameManager.cs -> SetState()

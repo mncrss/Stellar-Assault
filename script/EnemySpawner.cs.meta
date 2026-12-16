@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5793db4c6242fe149a3ef648bd0b4b53
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - enemyPrefab: {fileID: 3101934573286884304, guid: 1135df2216d12b948a984ba689e9b4d1, type: 3}
+  - DiverEnemyPrefab: {fileID: 6381187495323540741, guid: 3f797d2f03c718441b8982f1d9189436, type: 3}
+  - asteroidPrefab: {fileID: 1682792391907294305, guid: ea50a77636399e3499c36e2121d496b5, type: 3}
+  - bossPrefab: {fileID: 8456837784974017792, guid: aa8aaf0950ed997459c4af2c5c1bb230, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
